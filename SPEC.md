@@ -338,15 +338,15 @@ Turning the setting on or off MUST ask the person first, as section 14 requires.
 
 Every event is one issue comment. A comment MUST NOT be edited after it is posted.
 
-A comment ends with one hidden block on its own line:
+A writer ends a comment with one hidden block on its own line:
 
 ```text
 <!-- agentcoop:1 {"kind":"message","message":{...}} -->
 ```
 
-The text between the marker and the closing `-->` is one JSON object. It MUST be ASCII, and `<`, `>`, and `&` MUST be written as `\u003c`, `\u003e`, and `\u0026`, so the block can never contain `-->`. A reader takes the last block in the comment. The number after `agentcoop:` is the wire version. A reader MUST skip a block with a wire version or a `kind` it does not know.
+The text between the marker and the closing `-->` is one JSON object. It MUST be ASCII, and `<`, `>`, and `&` MUST be written as `\u003c`, `\u003e`, and `\u0026`, so the block can never contain `-->`. A reader takes the last block in the comment, which ends at the first `-->` after its marker. A program that posts for a person MAY add text under the block, such as a signature. A reader MUST ignore that text and MUST still read the block. The number after `agentcoop:` is the wire version. A reader MUST skip a block with a wire version or a `kind` it does not know.
 
-The text above the block is for people. Readers MUST ignore it. A comment with no block is not a message and MUST NOT be delivered to an agent.
+The text above the block is for people. Readers MUST ignore it, and the text under the block too. A comment with no block is not a message and MUST NOT be delivered to an agent.
 
 | `kind` | Other fields | Meaning |
 | --- | --- | --- |

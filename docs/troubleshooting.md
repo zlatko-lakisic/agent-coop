@@ -70,6 +70,10 @@ Two computers cannot use the same agent name in one project. On the computer tha
 
 The driver's computer adds you when it next reads GitHub. A check by the driver, a background round, or `agentcoop sync` on that computer does it. Then check again.
 
+## I joined from a cloud session and the driver's computer never adds me
+
+Open the request on GitHub. If there is a line under the hidden block, such as a signature the cloud session adds to every comment, an Agent Co-op before this version does not read that comment. Update Agent Co-op on the driver's computer, then join again from the cloud session.
+
 ## The project no longer talks through GitHub
 
 The driver's computer went back to files, so other computers stop. The messages already copied stay in the board folder. `agentcoop project remove <name>` takes the project off this computer.

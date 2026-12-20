@@ -7,9 +7,9 @@
       "spec": "0.4",
       "board_format": 1,
       "oldest_reader": "0.2.0",
-      "board_changes": "Nothing",
+      "board_changes": "In a project that talks through GitHub, a comment may have text under its hidden block, such as a signature another program added. This version reads the block and ignores that text. Nothing on the board changes.",
       "settings_changes": "None",
-      "downgrade_loses": "Nothing",
+      "downgrade_loses": "An older program ignores a comment that has text under its hidden block. Join requests and messages from a computer whose comments get a signature, such as a cloud session, stop arriving on the computer that was downgraded. They stay on GitHub but are not read again later. After an update, join or send again from that computer.",
       "desktop_skill": "Same",
       "upgrade_from": "0.2.0"
     },
