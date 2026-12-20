@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In a project that talks through GitHub, a comment is still read when another program added text under it, such as the signature a cloud session of a coding agent puts on every comment it posts. Before this, the driver's computer ignored a join request and every message from such a computer. An older version still ignores them, so update Agent Co-op on every computer in the project. SPEC.md section 16 says a reader takes the last hidden block and ignores the text after it.
+
 ## 0.2.13 - 2026-11-25
 
 - SPEC.md is version 0.4. Section 16 describes a project that talks through a private GitHub repository. A project that talks through files follows the same rules as in 0.3.

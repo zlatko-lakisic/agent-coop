@@ -86,6 +86,10 @@ def _record(board: Path) -> dict:
     return load_projects(board)["projects"]["demo"]
 
 
+# What a program that posts for a person may add under each comment.
+SIGNATURE = "\n\n---\n_Posted by [a tool](https://example.com/tool)_\n"
+
+
 class WireTests(unittest.TestCase):
     def _message(self, **changes: object) -> dict:
         message = {
@@ -129,6 +133,20 @@ class WireTests(unittest.TestCase):
         self.assertIsNone(parse_event("<!-- agentcoop:1 not json -->"))
         self.assertIsNone(parse_event('<!-- agentcoop:2 {"kind":"message"} -->'))
         self.assertIsNone(parse_event(None))
+
+    def test_a_signature_under_the_block_does_not_hide_the_event(self) -> None:
+        message = self._message()
+        signed = render_message(message) + SIGNATURE
+        self.assertEqual(parse_event(signed)["message"], message)
+        self.assertEqual(parse_event(render_message(message) + "\r\n\r\nSent by a tool\r\n")["message"], message)
+
+    def test_a_signature_cannot_stand_in_for_the_block(self) -> None:
+        self.assertIsNone(parse_event("Looks good to me." + SIGNATURE))
+        self.assertIsNone(parse_event("<!-- agentcoop:1 not json -->" + SIGNATURE))
+        self.assertIsNone(parse_event('<!-- agentcoop:1 {"kind":"message"}' + SIGNATURE), "the block never closed")
+        trick = '<!-- agentcoop:1 {"kind":"message","message":{"id":"evil"}} -->'
+        message = self._message(body=trick)
+        self.assertEqual(parse_event(render_message(message) + SIGNATURE)["message"], message)
 
     def test_a_long_body_drops_the_readable_copy_then_refuses(self) -> None:
         long_body = "\u00e9" * 10000
@@ -696,6 +714,43 @@ class TwoComputerTests(unittest.TestCase):
                 self.assertTrue((board_a / "projects" / "demo" / "inbox" / "claude_b" / "done" / first["id"]).exists())
                 code, out, _err = _run(["waiting", "--as", "cursor", "--project", "demo"])
                 self.assertNotIn(first["id"], out)
+                self.assertNotIn("also sends from another computer", _run(["doctor"])[1])
+
+    def test_a_computer_whose_comments_get_a_signature_can_join_and_answer(self) -> None:
+        with support.TempEnv() as env, installed(FakeGitHub()) as fake:
+            with computer(env.root, "a") as (board_a, work_a):
+                self.assertEqual(_setup(work_a / "demo")[0], 0)
+            fake.signature = SIGNATURE
+            with computer(env.root, "b") as (board_b, work_b):
+                code, _out, err = _join(work_b)
+                self.assertEqual(code, 0, err)
+                self.assertTrue(fake.events("request")[0]["body"].endswith(SIGNATURE))
+            fake.signature = ""
+            with computer(env.root, "a") as (board_a, _work):
+                self.assertEqual(_run(["sync"])[0], 0)
+                self.assertIn("claude_b", _record(board_a)["helpers"])
+                code, _out, err = _send("--needs-reply", to="claude_b")
+                self.assertEqual(code, 0, err)
+                first = json.loads(_inbox(board_a, "claude_b")[0].read_text(encoding="utf-8"))
+            fake.signature = SIGNATURE
+            with computer(env.root, "b") as (board_b, _work):
+                code, out, err = _run(["check", "--as", "claude_b", "--project", "demo"])
+                self.assertEqual(code, 0, err)
+                self.assertIn("Please review the plan.", out)
+                code, _out, err = _send("--re", first["id"], sender="claude_b", to="cursor")
+                self.assertEqual(code, 0, err)
+                code, _out, err = _run(["done", first["id"], "--as", "claude_b", "--project", "demo"])
+                self.assertEqual(code, 0, err)
+                self.assertNotIn("edited", _run(["doctor"])[1])
+            fake.signature = ""
+            with computer(env.root, "a") as (board_a, _work):
+                code, out, _err = _run(["sync"])
+                self.assertEqual(code, 0)
+                self.assertIn("demo: in step with octo/board. 1 new message.", out)
+                answer = json.loads(_inbox(board_a, "cursor")[0].read_text(encoding="utf-8"))
+                self.assertEqual(answer["re"], first["id"])
+                self.assertEqual(answer["body"], "Please review the plan.")
+                self.assertTrue((board_a / "projects" / "demo" / "inbox" / "claude_b" / "done" / first["id"]).exists())
                 self.assertNotIn("also sends from another computer", _run(["doctor"])[1])
 
     def test_mail_sent_before_the_other_computer_read_the_member_list_is_accepted(self) -> None:

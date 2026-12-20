@@ -38,6 +38,8 @@ class FakeGitHub:
         self.branches: dict[str, str] = {"main": "c0"}
         self.files: dict[tuple[str, str], bytes] = {}
         self.objects = 0
+        # Text a program between Agent Co-op and GitHub adds under every comment it posts.
+        self.signature = ""
         self._moment = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
     def _stamp(self) -> str:
@@ -179,7 +181,7 @@ class FakeGitHub:
             if method == "POST" and pieces[2:] == ["comments"]:
                 if self.fail_comments:
                     return self._json(500, {"message": "Server Error"})
-                return self._json(201, self._add_comment(number, str(payload.get("body") or "")))
+                return self._json(201, self._add_comment(number, str(payload.get("body") or "") + self.signature))
         return self._json(404, {"message": "Not Found"})
 
     def _git(self, method: str, rest: str, headers: dict, query: dict, payload: dict):

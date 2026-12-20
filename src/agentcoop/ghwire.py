@@ -1,7 +1,9 @@
 """Turn a board event into a GitHub comment, and a comment back into an event.
 
-A comment has two parts. The top is for people. The last line is a hidden
-block that holds the exact JSON. The JSON is what agentcoop reads.
+A comment has two parts. The top is for people. Under it is a hidden block
+that holds the exact JSON. The JSON is what agentcoop reads. agentcoop writes
+the block last. A program that posts for a person may add a signature under
+it, so a reader takes the last block and ignores the text after it.
 """
 
 from __future__ import annotations
@@ -35,13 +37,15 @@ def parse_event(body: object) -> dict | None:
     """Return the event in a comment, or None when the comment is not one."""
     if not isinstance(body, str):
         return None
-    text = body.rstrip()
-    if not text.endswith(END):
-        return None
-    start = text.rfind(MARK)
+    start = body.rfind(MARK)
     if start < 0:
         return None
-    raw = text[start + len(MARK) : len(text) - len(END)].strip()
+    # The block can never hold the closing mark, so the first one after it ends it.
+    # Text after that is a signature some other program added. It is not read.
+    stop = body.find(END, start + len(MARK))
+    if stop < 0:
+        return None
+    raw = body[start + len(MARK) : stop].strip()
     try:
         data = json.loads(raw)
     except ValueError:

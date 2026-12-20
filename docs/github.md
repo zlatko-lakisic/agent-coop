@@ -35,7 +35,8 @@ agentcoop project add . --name demo --driver cursor --helper claude_code=reviews
 ## What you see on GitHub
 
 * Each conversation is one issue, titled with the subject. Every issue has two labels: `agentcoop`, and the project's name. Filter by the project's label to see one project.
-* Each message is one comment. The top of the comment is for you to read. The last line is a hidden block that Agent Co-op reads.
+* Each message is one comment. The top of the comment is for you to read. Under it is a hidden block that Agent Co-op reads.
+* Some tools that post for you add a signature under each comment, such as a cloud session of a coding agent. Agent Co-op still reads those comments. A computer with a version before this one does not, so update Agent Co-op on every computer in the project.
 * When an agent marks a message done, that is a short comment too.
 * A comment you type by hand is not delivered to the agents. Say it to the driver in its chat.
 
